@@ -1,6 +1,23 @@
 [![CI](https://github.com/Sentieon/sentieon-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/Sentieon/sentieon-cli/actions/workflows/ci.yml)
 
-# Sentieon CLI
+# Building multiARCH container
+
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  --build-arg SENTIEON_VERSION=202503.05 \
+  --build-arg SENTIEON_ARM64_URL='https://s3.amazonaws.com/sentieon-release/software/arm-sentieon-genomics-202503.05.tar.gz' \
+  --build-arg VCS_REF=$(git rev-parse --short HEAD) \
+  --build-arg BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ') \
+  -t 480810437598.dkr.ecr.ap-south-1.amazonaws.com/sentieon-cli:latest \
+  --push .
+
+## Official sentieon packages
+
+arm - https://s3.amazonaws.com/sentieon-release/software/arm-sentieon-genomics-202503.05.tar.gz
+
+x86 (amd64) - https://s3.amazonaws.com/sentieon-release/software/sentieon-genomics-202503.05.tar.gz
+
+## Sentieon CLI
 
 A command-line interface for the Sentieon software
 
