@@ -367,6 +367,7 @@ COPY --from=downloader /usr/local/aws-cli /usr/local/aws-cli
 COPY --from=sv-builder /opt/jasmine-${JASMINE_VERSION} /opt/jasmine-${JASMINE_VERSION}
 
 # Create symlinks and wrappers for libisal, AWS CLI, and third-party tools
+# The Jasmine launchers use bash syntax and have no shebang, so run them with bash.
 RUN cd /usr/lib && \
     ln -s libisal.so.2.0.30 libisal.so.2 && \
     ln -s libisal.so.2 libisal.so && \
@@ -382,11 +383,11 @@ RUN cd /usr/lib && \
     ln -s /opt/t1k-${T1K_VERSION}/run-t1k run-t1k && \
     printf '#!/bin/sh\nexec env -u LD_PRELOAD /usr/local/bin/ExpansionHunter-%s "$@"\n' \
         "${EXPANSIONHUNTER_VERSION}" > ExpansionHunter && \
-    printf '#!/bin/sh\nexec env -u LD_PRELOAD /opt/jasmine-%s/jasmine "$@"\n' \
+    printf '#!/bin/sh\nexec env -u LD_PRELOAD bash /opt/jasmine-%s/jasmine "$@"\n' \
         "${JASMINE_VERSION}" > jasmine && \
-    printf '#!/bin/sh\nexec env -u LD_PRELOAD /opt/jasmine-%s/igv_jasmine "$@"\n' \
+    printf '#!/bin/sh\nexec env -u LD_PRELOAD bash /opt/jasmine-%s/igv_jasmine "$@"\n' \
         "${JASMINE_VERSION}" > igv_jasmine && \
-    printf '#!/bin/sh\nexec env -u LD_PRELOAD /opt/jasmine-%s/split_jasmine "$@"\n' \
+    printf '#!/bin/sh\nexec env -u LD_PRELOAD bash /opt/jasmine-%s/split_jasmine "$@"\n' \
         "${JASMINE_VERSION}" > split_jasmine && \
     chmod +x ExpansionHunter jasmine igv_jasmine split_jasmine
 
@@ -436,6 +437,7 @@ RUN sentieon driver --help && \
     aws --version && \
     cuteSV -h > /dev/null && \
     sniffles --version && \
+    ! (jasmine 2>&1 || true) | grep -q "Bad substitution" && \
     (jasmine 2>&1 || true) | grep -qi "Jasmine" && \
     SENTIEON_LICENSE=placeholder segdup-caller --version && \
     SENTIEON_LICENSE=placeholder python -c "import sys; from packaging.version import Version; \
